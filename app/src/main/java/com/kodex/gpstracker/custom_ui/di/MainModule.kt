@@ -1,0 +1,19 @@
+package com.kodex.gpstracker.custom_ui.di
+
+import com.kodex.gpstracker.utils.TimerManager
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+class MainModule {
+
+    @Provides
+    @Singleton
+    fun provideTimeManager(): TimerManager{
+        return TimerManager()
+    }
+}

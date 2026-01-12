@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.serializationplugin)
+    alias(libs.plugins.hilt.plugin)
     id("kotlin-kapt")
 }
 
@@ -65,9 +66,7 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     ksp(libs.androidx.hilt.compiler)
 
-    implementation(libs.hilt.navigation.compose)
-
-
+    implementation(libs.navigation.compose)
     implementation(libs.serialization)
 
     implementation(libs.androidx.core.ktx)
