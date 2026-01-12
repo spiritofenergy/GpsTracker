@@ -1,10 +1,16 @@
 package com.kodex.gpstracker.main_screen.home.map_utils
 
+import android.app.ActivityManager
+import android.content.Context
+import android.content.Intent
+import android.os.Build
 import androidx.core.graphics.drawable.toBitmap
+import com.kodex.gpstracker.R
+import com.kodex.gpstracker.location.LocationService
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
-import com.kodex.gpstracker.R
+
 
 fun initMyLocationOverlay(mapView: MapView): MyLocationNewOverlay {
     val gpsProvider = GpsMyLocationProvider(mapView.context)
@@ -18,4 +24,27 @@ fun initMyLocationOverlay(mapView: MapView): MyLocationNewOverlay {
     myLocationOverlay.enableMyLocation()
     myLocationOverlay.enableFollowLocation()
     return myLocationOverlay
+}
+
+fun startLocationService(context: Context) {
+    val intent = Intent(context, LocationService::class.java)
+    context.startService(intent)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        context.startForegroundService(intent)
+    } else {
+        context.startService(intent)
+    }
+}
+
+fun stopLocationService(context: Context) {
+    val intent = Intent(context, LocationService::class.java)
+    context.stopService(intent)
+}
+
+fun isServiceRunning(context: Context): Boolean {
+    val acManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    for (service in acManager.getRunningServices(Int.Companion.MAX_VALUE)) {
+        return LocationService::class.java.name == service.service.className
+    }
+    return false
 }

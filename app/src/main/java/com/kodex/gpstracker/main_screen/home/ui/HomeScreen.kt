@@ -29,6 +29,9 @@ import com.kodex.gpstracker.R
 import com.kodex.gpstracker.custom_ui.RoundedCornerText
 import com.kodex.gpstracker.location.LocationService
 import com.kodex.gpstracker.main_screen.home.map_utils.initMyLocationOverlay
+import com.kodex.gpstracker.main_screen.home.map_utils.isServiceRunning
+import com.kodex.gpstracker.main_screen.home.map_utils.startLocationService
+import com.kodex.gpstracker.main_screen.home.map_utils.stopLocationService
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
@@ -50,10 +53,14 @@ fun HomeScreen(
     var myLocationOverlay by remember {
         mutableStateOf<MyLocationNewOverlay?>(null)
     }
+    var isLocationServiceRunning by remember {
+        mutableStateOf(false)
+    }
 
     LaunchedEffect(Unit) {
         myLocationOverlay = initMyLocationOverlay(mapView)
         mapView.overlays.add(myLocationOverlay)
+        isLocationServiceRunning = isServiceRunning(context)
     }
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
@@ -101,8 +108,6 @@ fun HomeScreen(
                 Spacer(Modifier.height(5.dp))
                 FloatingActionButton(
                     onClick = {
-                        val intent = Intent(context, LocationService::class.java)
-                        context.stopService(intent)
                         mapView.controller.animateTo(myLocationOverlay?.myLocation)
                     }
                 ) {
@@ -113,15 +118,23 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(5.dp))
                 FloatingActionButton(
-                    onClick = {
-                        val intent = Intent(context, LocationService::class.java)
-                        intent.putExtra("test", "test")
-                        context.startService(intent)
+                    onClick = {if(isLocationServiceRunning){
+                        stopLocationService(context)
+                        viewModel.stopTimer()
+                        isLocationServiceRunning = false
+                    }else{
+                        startLocationService(context)
+
                         viewModel.startTimer(System.currentTimeMillis())
+                        isLocationServiceRunning = true
+                    }
+
                     }
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.play_location),
+                        painter = painterResource(
+                            if(isLocationServiceRunning) R.drawable.play_location else R.drawable.stop
+                        ),
                         contentDescription = "3"
                     )
                 }
