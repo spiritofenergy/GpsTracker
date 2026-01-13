@@ -1,5 +1,6 @@
 package com.kodex.gpstracker.location
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -102,6 +103,7 @@ class LocationService: Service() {
             .getFusedLocationProviderClient(this)
     }
 
+    @SuppressLint("MissingPermission")
     private fun startLocationUpdates() {
         val locationRequest = LocationRequest.Builder(
             locationPriority, updateLocationTime)

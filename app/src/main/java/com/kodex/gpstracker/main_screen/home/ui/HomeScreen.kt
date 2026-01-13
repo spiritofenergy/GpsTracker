@@ -1,5 +1,6 @@
 package com.kodex.gpstracker.main_screen.home.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.custom_ui.RoundedCornerText
+import com.kodex.gpstracker.main_screen.home.map_utils.getAverageSpeed
 import com.kodex.gpstracker.main_screen.home.map_utils.initMyLocationOverlay
 import com.kodex.gpstracker.main_screen.home.map_utils.isServiceRunning
 import com.kodex.gpstracker.main_screen.home.map_utils.startLocationService
@@ -35,6 +37,7 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
@@ -65,14 +68,18 @@ fun HomeScreen(
     var speed by remember {
         mutableStateOf("0.0")
     }
+    var averageSpeed by remember {
+        mutableStateOf("0.0")
+    }
 
     LaunchedEffect(Unit) {
         myLocationOverlay = initMyLocationOverlay(mapView)
         mapView.overlays.add(myLocationOverlay)
         isLocationServiceRunning = isServiceRunning(context)
         viewModel.locationDataFlow.collect { locationData ->
-            distance = locationData.distance.toString()
-            speed = locationData.speed.toString()
+            distance = String.format("%.1f", locationData.distance/1000f)
+            speed = String.format("%.1f", (3.6f * locationData.speed ))
+            averageSpeed = getAverageSpeed(locationData.distance, startTime)
 
 
             if (isLocationServiceRunning && startTime == -1L) {
@@ -98,12 +105,12 @@ fun HomeScreen(
             Column() {
                 RoundedCornerText(text = "Time: ${viewModel.timerState.value}")
                 Spacer(Modifier.padding(3.dp))
-                RoundedCornerText(text = "Average Speed: 0.0 km/h")
+                RoundedCornerText(text = "Average Speed: $averageSpeed km/h")
                 Spacer(Modifier.padding(3.dp))
-                RoundedCornerText(text = "Speed: $speed  m/s")
+                RoundedCornerText(text = "Speed: $speed  km/h")
                 Spacer(Modifier.padding(3.dp))
                 RoundedCornerText(
-                    text = "Distance: $distance  m",
+                    text = "Distance: $distance km",
                     fontSize = 22,
                     fontWeight = FontWeight.Bold
                 )

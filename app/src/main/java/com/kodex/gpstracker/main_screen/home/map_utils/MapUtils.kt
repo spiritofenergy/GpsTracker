@@ -1,5 +1,6 @@
 package com.kodex.gpstracker.main_screen.home.map_utils
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
@@ -7,6 +8,7 @@ import android.os.Build
 import androidx.core.graphics.drawable.toBitmap
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.location.LocationService
+import org.osmdroid.util.Distance
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
@@ -51,4 +53,13 @@ fun isServiceRunning(context: Context): Boolean {
         return LocationService::class.java.name == service.service.className
     }
     return false
+}
+@SuppressLint("DefaultLocale")
+fun getAverageSpeed (distance: Float, startTime: Long): String{
+    return if(distance == 0.0f){
+        "0.0"
+    }else{
+        val averageSpeed = 3.6f * (distance/((System.currentTimeMillis() -startTime) / 1000f))
+        String.format("%.1f  ", averageSpeed)
+    }
 }
