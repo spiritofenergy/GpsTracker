@@ -1,5 +1,6 @@
 package com.kodex.gpstracker.custom_ui.di
 
+import com.kodex.gpstracker.location.data.LocationDataSharer
 import com.kodex.gpstracker.utils.TimerManager
 import dagger.Module
 import dagger.Provides
@@ -15,5 +16,12 @@ class MainModule {
     @Singleton
     fun provideTimeManager(): TimerManager{
         return TimerManager()
+    }
+
+    @Provides
+    @Singleton
+    fun provideLocationFlow(): LocationDataSharer{
+        return LocationDataSharer()
+
     }
 }

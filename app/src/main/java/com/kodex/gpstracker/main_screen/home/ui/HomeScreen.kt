@@ -133,7 +133,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         painter = painterResource(
-                            if(isLocationServiceRunning) R.drawable.play_location else R.drawable.stop
+                            if(isLocationServiceRunning) R.drawable.stop else R.drawable.play_location
                         ),
                         contentDescription = "3"
                     )

@@ -20,21 +20,48 @@ import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.kodex.gpstracker.R
+import com.kodex.gpstracker.location.data.LocationData
+import com.kodex.gpstracker.location.data.LocationDataSharer
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import org.osmdroid.util.GeoPoint
+import javax.inject.Inject
 import kotlin.time.ExperimentalTime
 
+@AndroidEntryPoint
 class LocationService: Service() {
-    private  var updateLocationTime = 3000L
+    @Inject
+    lateinit var locationDataSharer: LocationDataSharer
+    private var updateLocationTime = 3000L
     private var locationPriority = Priority.PRIORITY_HIGH_ACCURACY
     private lateinit var locationProviderClient: FusedLocationProviderClient
 
       private val locationCallback = object : LocationCallback() {
-        override fun onLocationResult(locationResult: LocationResult) {
-            val location = locationResult.lastLocation
-            Log.d("LocTag_4", "Location: ${location?.latitude}, ${location?.longitude}")
-            super.onLocationResult(locationResult)
-        }
-    }
-
+          override fun onLocationResult(locationResult: LocationResult) {
+              super.onLocationResult(locationResult)
+              val location = locationResult.lastLocation
+              if (location != null) {
+                  val geoPoint = GeoPoint(
+                      location.latitude,
+                      location.longitude,
+                      location.altitude
+                  )
+                  val locationData = LocationData(
+                      speed = location.speed,
+                      distance = 0.0f,
+                      startServiceTime = 0L,
+                      geoPoint = geoPoint,
+                  )
+                  CoroutineScope(Dispatchers.IO).launch {
+                      locationDataSharer.updateLocation(
+                          locationData
+                      )
+                  }
+              }
+          }
+      }
 
     override fun onBind(intent: Intent?): IBinder? {
 
@@ -43,8 +70,7 @@ class LocationService: Service() {
 
     override fun onCreate() {
         initLocationProviderClient()
-        Log.d("LocTag_1", "Service create")
-        super.onCreate()
+         super.onCreate()
 
     }
 
@@ -54,8 +80,7 @@ class LocationService: Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Log.d("LocTag_3", "Service onStartCommand ${intent?.getStringExtra("test")}")
-       showNotification()
+        showNotification()
         startLocationUpdates()
         return START_STICKY
     }
