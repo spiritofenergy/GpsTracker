@@ -11,6 +11,8 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
+const val START_TIME = "start_time"
+
 
 fun initMyLocationOverlay(mapView: MapView): MyLocationNewOverlay {
     val gpsProvider = GpsMyLocationProvider(mapView.context)
@@ -26,8 +28,10 @@ fun initMyLocationOverlay(mapView: MapView): MyLocationNewOverlay {
     return myLocationOverlay
 }
 
-fun startLocationService(context: Context) {
-    val intent = Intent(context, LocationService::class.java)
+fun startLocationService(context: Context, startTime: Long) {
+    val intent = Intent(context, LocationService::class.java).apply {
+        putExtra(START_TIME, startTime)
+    }
     context.startService(intent)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         context.startForegroundService(intent)

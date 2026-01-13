@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.ContentProviderClient
 import android.content.Intent
+import android.location.Location
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
@@ -22,6 +23,7 @@ import com.google.android.gms.location.Priority
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.location.data.LocationData
 import com.kodex.gpstracker.location.data.LocationDataSharer
+import com.kodex.gpstracker.main_screen.home.map_utils.START_TIME
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +39,10 @@ class LocationService: Service() {
     private var updateLocationTime = 3000L
     private var locationPriority = Priority.PRIORITY_HIGH_ACCURACY
     private lateinit var locationProviderClient: FusedLocationProviderClient
+    private var distance = 0F
+    private var lastLocation: Location? = null
+    private var startTime: Long = 0L
+
 
       private val locationCallback = object : LocationCallback() {
           override fun onLocationResult(locationResult: LocationResult) {
@@ -48,10 +54,11 @@ class LocationService: Service() {
                       location.longitude,
                       location.altitude
                   )
+                  distance += lastLocation?.distanceTo(location) ?: 0F
                   val locationData = LocationData(
                       speed = location.speed,
-                      distance = 0.0f,
-                      startServiceTime = 0L,
+                      distance = distance,
+                      startServiceTime = startTime,
                       geoPoint = geoPoint,
                   )
                   CoroutineScope(Dispatchers.IO).launch {
@@ -59,6 +66,7 @@ class LocationService: Service() {
                           locationData
                       )
                   }
+                  lastLocation = location
               }
           }
       }
@@ -80,6 +88,7 @@ class LocationService: Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+       startTime = intent?.getLongExtra(START_TIME, -1L) ?: -1L
         showNotification()
         startLocationUpdates()
         return START_STICKY

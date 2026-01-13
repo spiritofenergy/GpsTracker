@@ -18,6 +18,8 @@ class HomeViewModel @Inject constructor(
     private val locationDataSharer: LocationDataSharer,
 ) : ViewModel() {
     val timerState = mutableStateOf("00:00:00:00")
+    val locationDataFlow = locationDataSharer.locationDataFlow
+
 
     init {
         viewModelScope.launch {

@@ -1,6 +1,5 @@
 package com.kodex.gpstracker.main_screen.home.ui
 
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,7 +27,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.custom_ui.RoundedCornerText
-import com.kodex.gpstracker.location.LocationService
 import com.kodex.gpstracker.main_screen.home.map_utils.initMyLocationOverlay
 import com.kodex.gpstracker.main_screen.home.map_utils.isServiceRunning
 import com.kodex.gpstracker.main_screen.home.map_utils.startLocationService
@@ -56,11 +55,31 @@ fun HomeScreen(
     var isLocationServiceRunning by remember {
         mutableStateOf(false)
     }
+    var startTime by remember {
+        mutableLongStateOf(-1L)
+    }
+    var distance by remember {
+        mutableStateOf("0.0")
+    }
+
+    var speed by remember {
+        mutableStateOf("0.0")
+    }
 
     LaunchedEffect(Unit) {
         myLocationOverlay = initMyLocationOverlay(mapView)
         mapView.overlays.add(myLocationOverlay)
         isLocationServiceRunning = isServiceRunning(context)
+        viewModel.locationDataFlow.collect { locationData ->
+            distance = locationData.distance.toString()
+            speed = locationData.speed.toString()
+
+
+            if (isLocationServiceRunning && startTime == -1L) {
+                startTime = locationData.startServiceTime
+                viewModel.startTimer(startTime)
+            }
+        }
     }
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
@@ -81,10 +100,10 @@ fun HomeScreen(
                 Spacer(Modifier.padding(3.dp))
                 RoundedCornerText(text = "Average Speed: 0.0 km/h")
                 Spacer(Modifier.padding(3.dp))
-                RoundedCornerText(text = "Speed: 0.0 km/h")
+                RoundedCornerText(text = "Speed: $speed  m/s")
                 Spacer(Modifier.padding(3.dp))
                 RoundedCornerText(
-                    text = "Distance: 0.0 km",
+                    text = "Distance: $distance  m",
                     fontSize = 22,
                     fontWeight = FontWeight.Bold
                 )
@@ -118,22 +137,22 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(5.dp))
                 FloatingActionButton(
-                    onClick = {if(isLocationServiceRunning){
+                    onClick = {
+                        if(isLocationServiceRunning){
                         stopLocationService(context)
-                        viewModel.stopTimer()
                         isLocationServiceRunning = false
+                        viewModel.stopTimer()
                     }else{
-                        startLocationService(context)
-
-                        viewModel.startTimer(System.currentTimeMillis())
-                        isLocationServiceRunning = true
-                    }
-
+                            isLocationServiceRunning = true
+                            val startTimerMillis = System.currentTimeMillis()
+                            viewModel.startTimer(startTimerMillis)
+                            startLocationService(context, startTimerMillis)
+                        }
                     }
                 ) {
                     Icon(
                         painter = painterResource(
-                            if(isLocationServiceRunning) R.drawable.stop else R.drawable.play_location
+                            if(isLocationServiceRunning) R.drawable.stop_location else R.drawable.play_location
                         ),
                         contentDescription = "3"
                     )
