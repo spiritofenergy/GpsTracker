@@ -43,6 +43,7 @@ class LocationService: Service() {
     private var distance = 0F
     private var lastLocation: Location? = null
     private var startTime: Long = 0L
+    private val geoPoints = mutableListOf<GeoPoint>()
 
 
       private val locationCallback = object : LocationCallback() {
@@ -55,12 +56,14 @@ class LocationService: Service() {
                       location.longitude,
                       location.altitude
                   )
+                  geoPoints.add(geoPoint)
                   distance += lastLocation?.distanceTo(location) ?: 0F
+                 Log.d("LocTag_1", "Location: ${location.latitude} ${location.longitude}")
                   val locationData = LocationData(
                       speed = location.speed,
                       distance = distance,
                       startServiceTime = startTime,
-                      geoPoint = geoPoint,
+                      geoPoints = geoPoints,
                   )
                   CoroutineScope(Dispatchers.IO).launch {
                       locationDataSharer.updateLocation(

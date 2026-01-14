@@ -24,7 +24,7 @@ class HomeViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             locationDataSharer.locationDataFlow.collect{locationData ->
-                Log.d("LocTag_2", "LocationData: ${locationData.geoPoint}")
+                Log.d("LocTag_2", "LocationData: ${locationData.geoPoints}")
             }
         }
     }
