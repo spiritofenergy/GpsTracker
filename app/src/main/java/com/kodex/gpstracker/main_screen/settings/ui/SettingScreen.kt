@@ -21,14 +21,24 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.google.android.gms.location.Priority
 import com.kodex.gpstracker.custom_ui.CustomDropDownMenu
 import com.kodex.gpstracker.main_screen.settings.data.ColorPickerData
+import com.kodex.gpstracker.utils.PRIORITY
 
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(
+    viewModel: SettingsViewModel = hiltViewModel()
+) {
     val optionUpdateTime = listOf("3000", "5000", "10000")
-    val optionPriority = listOf("Low", "Medium", "Higt")
+    val optionPriority = listOf(
+        "PRIORITY_HIGH_ACCURACY",
+        "PRIORITY_HIGH_POWER",
+        "PRIORITY_PASSIVE",
+        "PRIORITY_BALANCED_POWER_ACCURACY"
+    )
     val optionsTrackLineWidth = listOf("5", "10", "15")
     val optionsTrackLineColor = listOf(
         ColorPickerData(color = Color.Blue),
@@ -38,13 +48,14 @@ fun SettingsScreen() {
     )
 
     val selectedUpdateTime = remember {
-        mutableStateOf(optionUpdateTime[0])
+        mutableStateOf(viewModel.getLocationUpdateInterval())
     }
     val selectedPriority = remember {
-        mutableStateOf(optionPriority[0])
+        mutableStateOf(viewModel.getPriority())
+        // Priority.PRIORITY_HIGH_ACCURACY
     }
     val selectedTrackLineWidth = remember {
-        mutableStateOf(optionsTrackLineWidth[0])
+        mutableStateOf(viewModel.getTrackLineWidth())
     }
 
     val colorListState = remember {
@@ -52,63 +63,77 @@ fun SettingsScreen() {
     }
 
     Column(
-        Modifier.fillMaxSize()
+        Modifier
+            .fillMaxSize()
             .padding(16.dp)
     )
-    {
+    {/*1*/
         Text(
             text = "Local update time",
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             color = Color.Black
         )
+        // Local update time
         CustomDropDownMenu(
             option = optionUpdateTime,
             selectedOption = selectedUpdateTime.value,
-            ){ selectedOption ->
+        ) { selectedOption ->
             selectedUpdateTime.value = selectedOption
+            viewModel.saveLocationUpdateInterval(selectedOption)
         }
         Spacer(modifier = Modifier.height(10.dp))
 
+        /*2*/
         Text(
             text = "Priority",
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             color = Color.Black
         )
-
+        //Priority
         CustomDropDownMenu(
             option = optionPriority,
             selectedOption = selectedPriority.value,
-        ){ selectedOption ->
+        ) { selectedOption ->
             selectedPriority.value = selectedOption
+            viewModel.savePriority(selectedOption)
         }
-        Spacer(modifier = Modifier.height(10.dp))
 
+        /*3*/
+        Spacer(modifier = Modifier.height(10.dp))
         Text(
-            text = "Track Line Color",
+            text = "Track Line width",
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            color = Color.Black,
+        )
+        CustomDropDownMenu(
+            option = optionsTrackLineWidth,
+            selectedOption = selectedTrackLineWidth.value,
+        ) { selectedOption ->
+            selectedTrackLineWidth.value = selectedOption
+            viewModel.saveTrackLineWidth(selectedOption)
+        }
+
+        /*4*/
+        Text(
+            text = "Track Line color",
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             color = Color.Black,
 
-        )
-
-        CustomDropDownMenu(
-            option = optionsTrackLineWidth,
-            selectedOption = selectedTrackLineWidth.value,
-        ){ selectedOption ->
-            selectedTrackLineWidth.value = selectedOption
-        }
+            )
         Spacer(modifier = Modifier.height(16.dp))
         LazyRow(modifier = Modifier.fillMaxWidth()) {
-            items(colorListState.value){colorPickerData->
-                    ColorPickerItem(colorPickerData) {
-                        colorListState.value = colorListState.value.map { cpd ->
-                            cpd.copy(
-                                isChecked = cpd.color == colorPickerData.color
-                            )
-                        }
+            items(colorListState.value) { colorPickerData ->
+                ColorPickerItem(colorPickerData) {
+                    colorListState.value = colorListState.value.map { cpd ->
+                        cpd.copy(
+                            isChecked = cpd.color == colorPickerData.color
+                        )
                     }
+                }
                 Spacer(modifier = Modifier.width(6.dp))
             }
 

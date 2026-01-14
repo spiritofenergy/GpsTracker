@@ -1,6 +1,8 @@
 package com.kodex.gpstracker.custom_ui.di
 
+import android.app.Application
 import com.kodex.gpstracker.location.data.LocationDataSharer
+import com.kodex.gpstracker.utils.SettingsPreferenceManager
 import com.kodex.gpstracker.utils.TimerManager
 import dagger.Module
 import dagger.Provides
@@ -22,6 +24,12 @@ class MainModule {
     @Singleton
     fun provideLocationFlow(): LocationDataSharer{
         return LocationDataSharer()
+
+    }
+    @Provides
+    @Singleton
+    fun provideSettingPreferencesManager(application: Application): SettingsPreferenceManager{
+        return SettingsPreferenceManager(application)
 
     }
 }
