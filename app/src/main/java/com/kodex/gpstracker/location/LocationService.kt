@@ -25,6 +25,8 @@ import com.kodex.gpstracker.R
 import com.kodex.gpstracker.location.data.LocationData
 import com.kodex.gpstracker.location.data.LocationDataSharer
 import com.kodex.gpstracker.main_screen.home.map_utils.START_TIME
+import com.kodex.gpstracker.main_screen.home.map_utils.UPDATE_TIME
+import com.kodex.gpstracker.main_screen.home.map_utils.PRIORITY
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,8 +39,7 @@ import kotlin.time.ExperimentalTime
 class LocationService: Service() {
     @Inject
     lateinit var locationDataSharer: LocationDataSharer
-    private var updateLocationTime = 3000L
-    private var locationPriority = Priority.PRIORITY_HIGH_ACCURACY
+
     private lateinit var locationProviderClient: FusedLocationProviderClient
     private var distance = 0F
     private var lastLocation: Location? = null
@@ -93,25 +94,23 @@ class LocationService: Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
        startTime = intent?.getLongExtra(START_TIME, -1L) ?: -1L
+       val updateTime = intent?.getLongExtra(UPDATE_TIME, 3000L) ?: 3000L
+       val priority = intent?.getIntExtra(PRIORITY, Priority.PRIORITY_HIGH_ACCURACY) ?: Priority.PRIORITY_HIGH_ACCURACY
         showNotification()
-        startLocationUpdates()
+        startLocationUpdates(priority, updateTime)
         return START_STICKY
     }
 
     private fun initLocationProviderClient() {
-       /* val locationRequest = LocationRequest.Builder(
-            locationPriority, updateLocationTime)
-            .build()*/
         locationProviderClient = LocationServices
             .getFusedLocationProviderClient(this)
     }
 
     @SuppressLint("MissingPermission")
-    private fun startLocationUpdates() {
+    private fun  startLocationUpdates(locationPriority: Int, updateLocationTime: Long) {
         val locationRequest = LocationRequest.Builder(
-            locationPriority, updateLocationTime)
-            .build()
-
+            locationPriority, updateLocationTime
+        ).build()
         locationProviderClient.requestLocationUpdates(
             locationRequest,
             locationCallback,

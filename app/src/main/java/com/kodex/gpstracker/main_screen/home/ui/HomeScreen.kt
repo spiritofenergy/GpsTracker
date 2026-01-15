@@ -1,6 +1,7 @@
 package com.kodex.gpstracker.main_screen.home.ui
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -81,12 +84,16 @@ fun HomeScreen(
     }
 
     LaunchedEffect(Unit) {
-        myPolyLine = Polyline()
+        myPolyLine = Polyline().apply {
+            outlinePaint.color = Color(viewModel.getTraCKColor().toULong()).toArgb()
+            outlinePaint.strokeWidth = viewModel.getTrackLineWidth().toFloat()
+        }
         myLocationOverlay = initMyLocationOverlay(mapView)
         mapView.overlays.add(myPolyLine)
         mapView.overlays.add(myLocationOverlay)
         isLocationServiceRunning = isServiceRunning(context)
         viewModel.locationDataFlow.collect { locationData ->
+            Log.d("LocData", "Update call")
             distance = String.format("%.1f", locationData.distance / 1000f)
             speed = String.format("%.1f", (3.6f * locationData.speed))
             averageSpeed = getAverageSpeed(locationData.distance, locationData.startServiceTime)
@@ -174,7 +181,11 @@ fun HomeScreen(
                                 isLocationServiceRunning = true
                                 val startTimerMillis = System.currentTimeMillis()
                                 viewModel.startTimer(startTimerMillis)
-                                startLocationService(context, startTimerMillis)
+                                startLocationService(
+                                    context,
+                                    startTimerMillis,
+                                    viewModel.getLocationUpdateInterval().toLong(),
+                                    viewModel.getPriority())
                             }
                         }
                     ) {

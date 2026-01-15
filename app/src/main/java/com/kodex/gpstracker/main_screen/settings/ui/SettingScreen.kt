@@ -59,7 +59,11 @@ fun SettingsScreen(
     }
 
     val colorListState = remember {
-        mutableStateOf(optionsTrackLineColor)
+        mutableStateOf(
+            optionsTrackLineColor.map { colorPickerData ->
+                colorPickerData.copy(
+                    isChecked = colorPickerData.color.value.toString() == viewModel.getTraCKColor())
+            })
     }
 
     Column(
@@ -128,6 +132,7 @@ fun SettingsScreen(
         LazyRow(modifier = Modifier.fillMaxWidth()) {
             items(colorListState.value) { colorPickerData ->
                 ColorPickerItem(colorPickerData) {
+                    viewModel.saveColor(colorPickerData.color)
                     colorListState.value = colorListState.value.map { cpd ->
                         cpd.copy(
                             isChecked = cpd.color == colorPickerData.color

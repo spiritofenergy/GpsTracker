@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.graphics.drawable.toBitmap
+import com.google.android.gms.location.Priority
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.location.LocationService
 import org.osmdroid.util.Distance
@@ -14,6 +15,8 @@ import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
 const val START_TIME = "start_time"
+const val UPDATE_TIME = "update_time"
+const val PRIORITY = "priority"
 
 
 fun initMyLocationOverlay(mapView: MapView): MyLocationNewOverlay {
@@ -30,11 +33,16 @@ fun initMyLocationOverlay(mapView: MapView): MyLocationNewOverlay {
     return myLocationOverlay
 }
 
-fun startLocationService(context: Context, startTime: Long) {
+fun startLocationService(
+    context: Context, startTime: Long,
+    updateInterval: Long,
+    priority: String
+) {
     val intent = Intent(context, LocationService::class.java).apply {
         putExtra(START_TIME, startTime)
+        putExtra(UPDATE_TIME, updateInterval)
+        putExtra(PRIORITY, getPriority(priority))
     }
-    context.startService(intent)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         context.startForegroundService(intent)
     } else {
@@ -61,5 +69,14 @@ fun getAverageSpeed (distance: Float, startTime: Long): String{
     }else{
         val averageSpeed = 3.6f * (distance/((System.currentTimeMillis() -startTime) / 1000f))
         String.format("%.1f  ", averageSpeed)
+    }
+}
+private fun getPriority(priority: String): Int{
+    return when(priority){
+        "PRIORITY_HIGH_ACCURACY" -> Priority.PRIORITY_HIGH_ACCURACY
+        "PRIORITY_LOW_POWER" -> Priority.PRIORITY_LOW_POWER
+        "PRIORITY_PASSIVE" -> Priority.PRIORITY_PASSIVE
+        "PRIORITY_BALANCED_POWER_ACCURACY" -> Priority.PRIORITY_BALANCED_POWER_ACCURACY
+    else -> Priority.PRIORITY_HIGH_ACCURACY
     }
 }

@@ -1,9 +1,12 @@
 package com.kodex.gpstracker.main_screen.settings.ui
 
+import androidx.annotation.InspectableProperty
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import com.kodex.gpstracker.utils.LOCATION_UPDATE_INTERVAL
 import com.kodex.gpstracker.utils.PRIORITY
 import com.kodex.gpstracker.utils.SettingsPreferenceManager
+import com.kodex.gpstracker.utils.TRACK_COLOR
 import com.kodex.gpstracker.utils.TRACK_LINE_WIDTH
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -47,6 +50,18 @@ class SettingsViewModel @Inject constructor(
         return settingsPreference.getString(
             TRACK_LINE_WIDTH,
             "5"
+        )
+    }
+    fun getTraCKColor(): String{
+        return settingsPreference.getString(
+            TRACK_COLOR, Color.Red.value.toString()
+        )
+    }
+
+    fun saveColor(color: Color) {
+        settingsPreference.saveString(
+            TRACK_COLOR,
+            color.value.toString()
         )
     }
 }
