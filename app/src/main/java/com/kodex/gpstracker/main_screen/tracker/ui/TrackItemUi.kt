@@ -1,6 +1,7 @@
 package com.kodex.gpstracker.main_screen.tracker.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,12 +27,16 @@ import com.kodex.gpstracker.main_screen.tracker.data.TrackData
  @Composable
 fun TrackItemUi(
     trackData: TrackData,
-    onDeleteClick: () -> Unit = {}
+    onDeleteClick: () -> Unit = {},
+    onItemClick: () -> Unit = {},
 ) {
     Card(
         modifier = Modifier.fillMaxWidth()
             .background(color = Color.LightGray)
-            .padding(3.dp)
+            .padding(2.dp)
+            .clickable {
+                onItemClick()
+            }
 
     ) {
         Column(modifier = Modifier

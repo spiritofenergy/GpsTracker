@@ -14,12 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.navigation.toRoute
 import com.kodex.gpstracker.main_screen.button_nav_bar.data.ButtonMenuItem
 import com.kodex.gpstracker.main_screen.button_nav_bar.ui.ButtonMenu
 import com.kodex.gpstracker.main_screen.home.data.HomeNavData
 import com.kodex.gpstracker.main_screen.home.ui.HomeScreen
-import com.kodex.gpstracker.main_screen.settings.data.SettingNavData
+import com.kodex.gpstracker.main_screen.settings.data.SettingsNavData
 import com.kodex.gpstracker.main_screen.settings.ui.SettingsScreen
 import com.kodex.gpstracker.main_screen.track_viewer.data.TrackViewerNavData
 import com.kodex.gpstracker.main_screen.track_viewer.ui.TrackerViewerScreen
@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
                             when(savedInstanceTitle){
                                 ButtonMenuItem.Home.title -> navController.navigate(HomeNavData)
                                 ButtonMenuItem.Track.title -> navController.navigate(TrackNavData)
-                                ButtonMenuItem.Settings.title -> navController.navigate(SettingNavData)
+                                ButtonMenuItem.Settings.title -> navController.navigate(SettingsNavData)
                             }
 
                         }
@@ -66,16 +66,31 @@ class MainActivity : ComponentActivity() {
                            // navController.navigate(SettingNavData )
                         }
 
-                        composable<SettingNavData> {
+
+
+
+                        composable<TrackNavData> {
+                            TrackerScreen(
+                                onTrackClick = {trackData ->
+                                    navController.navigate(TrackViewerNavData(
+                                        name = trackData.name,
+                                        date = trackData.date,
+                                        distance = trackData.distance,
+                                        time = trackData.time,
+                                        averagedSpeed = trackData.averagedSpeed,
+                                        geoPoints = trackData.geoPoints
+                                    ))
+                                }
+                            )
+                        }
+
+                        composable<SettingsNavData> {
                             SettingsScreen()
                         }
 
-                        composable<TrackViewerNavData> {
-                            TrackerViewerScreen()
-                        }
-
-                        composable<TrackNavData> {
-                            TrackerScreen()
+                        composable<TrackViewerNavData> { navBackStackEntry ->
+                            val navData = navBackStackEntry.toRoute<TrackViewerNavData>()
+                            TrackerViewerScreen(navData = navData)
                         }
                     }
                 }

@@ -19,12 +19,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.custom_ui.DialogType
 import com.kodex.gpstracker.custom_ui.TrackDialog
+import com.kodex.gpstracker.main_screen.tracker.data.TrackData
 import kotlin.collections.emptyList
 
 
 @Composable
 fun TrackerScreen(
-    viewModel: TrackViewModel = hiltViewModel()
+    viewModel: TrackViewModel = hiltViewModel(),
+    onTrackClick: (TrackData) -> Unit = {},
 ) {
     val trackList = viewModel.trackList.collectAsState(initial = emptyList())
     val showDialog = remember {
@@ -47,6 +49,9 @@ fun TrackerScreen(
                             showDialog.value = true
                             viewModel.trackToDelete = trackItem
 
+                        },
+                        onItemClick = {
+                                onTrackClick(trackItem)
                         }
                     )
                     Spacer(Modifier.padding(5.dp))
