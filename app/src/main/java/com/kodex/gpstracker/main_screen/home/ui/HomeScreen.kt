@@ -30,7 +30,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.custom_ui.RoundedCornerText
-import com.kodex.gpstracker.custom_ui.SaveTrackDialog
+import com.kodex.gpstracker.custom_ui.TrackDialog
 import com.kodex.gpstracker.main_screen.home.map_utils.geoPointsToString
 import com.kodex.gpstracker.main_screen.home.map_utils.getAverageSpeed
 import com.kodex.gpstracker.main_screen.home.map_utils.initMyLocationOverlay
@@ -207,7 +207,7 @@ fun HomeScreen(
                 }
             }
         }
-        SaveTrackDialog(
+        TrackDialog(
             title = "Save Track",
             showDialog = showSaveTrackDialog,
             onDismiss = {

@@ -10,24 +10,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import com.kodex.gpstracker.R
 import com.kodex.gpstracker.utils.TimeUtils
 
 @Composable
-fun SaveTrackDialog(
+fun TrackDialog(
     title: String,
     showDialog: Boolean,
+    dialogType: DialogType = DialogType.SAVE,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
     var trackName by remember { mutableStateOf("") }
 
-    if (showDialog){
+    if (showDialog) {
         AlertDialog(
             onDismissRequest = {
                 onDismiss()
                 trackName = ""
-              },
+            },
             confirmButton = {
                 Button(
                     onClick = {
@@ -50,22 +53,30 @@ fun SaveTrackDialog(
                 }
             },
             title = {
-                Text(text = title,
+                Text(
+                    text = title,
                     color = Color.Black,
                     fontSize = 20.sp
                 )
             },
             text = {
-                TextField(
-                    value = trackName,
-                    onValueChange = { text ->
-                        trackName = text
-                    },
-                    label = {
-                        Text(text = "EnterTrack name")
+                if (dialogType == DialogType.SAVE){
+                    TextField(
+                        value = trackName,
+                        onValueChange = { text ->
+                            trackName = text
+                        },
+                        label = {
+                            Text(text = "EnterTrack name")
+                        }
+                    )
+            }else {
+            Text(text = stringResource(R.string.delete_dialog_massage))
                     }
-                )
-            }
-        )
+               }
+         )
     }
+}
+enum class DialogType {
+    DELETE, SAVE
 }

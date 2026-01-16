@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -24,7 +25,8 @@ import com.kodex.gpstracker.main_screen.tracker.data.TrackData
 
  @Composable
 fun TrackItemUi(
-    trackData: TrackData
+    trackData: TrackData,
+    onDeleteClick: () -> Unit = {}
 ) {
     Card(
         modifier = Modifier.fillMaxWidth()
@@ -65,10 +67,17 @@ fun TrackItemUi(
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Icon(
-                    Icons.Default.Delete,
-                    contentDescription = ""
-                )
+                IconButton(
+                    onClick = {
+                        onDeleteClick()
+                    }
+                ) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = ""
+                    )
+                }
+
             }
         }
     }
