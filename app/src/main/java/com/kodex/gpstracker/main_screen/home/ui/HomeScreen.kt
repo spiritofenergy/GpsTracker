@@ -31,6 +31,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.custom_ui.RoundedCornerText
+import com.kodex.gpstracker.custom_ui.SaveTrackDialog
 import com.kodex.gpstracker.main_screen.home.map_utils.getAverageSpeed
 import com.kodex.gpstracker.main_screen.home.map_utils.initMyLocationOverlay
 import com.kodex.gpstracker.main_screen.home.map_utils.isServiceRunning
@@ -55,6 +56,9 @@ fun HomeScreen(
             controller.setZoom(15.0)
 
         }
+    }
+    var showSaveTrackDialog by remember {
+        mutableStateOf(false)
     }
     var myLocationOverlay by remember {
         mutableStateOf<MyLocationNewOverlay?>(null)
@@ -177,6 +181,8 @@ fun HomeScreen(
                                 stopLocationService(context)
                                 isLocationServiceRunning = false
                                 viewModel.stopTimer()
+                                showSaveTrackDialog = true
+
                             } else {
                                 isLocationServiceRunning = true
                                 val startTimerMillis = System.currentTimeMillis()
@@ -198,6 +204,20 @@ fun HomeScreen(
                     }
                 }
             }
+            SaveTrackDialog(
+                title = "Save Track",
+                showDialog = showSaveTrackDialog,
+                onDismiss = {
+                    showSaveTrackDialog = false
+                },
+                onConfirm = {trackName ->
+                   // viewModel.saveTrack(trackName)
+                    showSaveTrackDialog = false
+                    Log.d("TrackName", "Track name: $trackName")
+
+                }
+            )
         }
+
     }
 
