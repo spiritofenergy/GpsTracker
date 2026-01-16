@@ -15,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,11 +31,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.custom_ui.RoundedCornerText
 import com.kodex.gpstracker.custom_ui.SaveTrackDialog
+import com.kodex.gpstracker.main_screen.home.map_utils.geoPointsToString
 import com.kodex.gpstracker.main_screen.home.map_utils.getAverageSpeed
 import com.kodex.gpstracker.main_screen.home.map_utils.initMyLocationOverlay
 import com.kodex.gpstracker.main_screen.home.map_utils.isServiceRunning
 import com.kodex.gpstracker.main_screen.home.map_utils.startLocationService
 import com.kodex.gpstracker.main_screen.home.map_utils.stopLocationService
+import com.kodex.gpstracker.main_screen.tracker.data.TrackData
+import com.kodex.gpstracker.utils.TimeUtils
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Polyline
@@ -114,110 +116,117 @@ fun HomeScreen(
                     myPolyLine?.addPoint(locationData.geoPoints.last())
                 }
             }
-                if (isLocationServiceRunning && !isStartTime) {
-                    isStartTime = true
-                    viewModel.startTimer(locationData.startServiceTime)
-                }
+            if (isLocationServiceRunning && !isStartTime) {
+                isStartTime = true
+                viewModel.startTimer(locationData.startServiceTime)
             }
         }
-        Box(modifier = Modifier.fillMaxSize()) {
-            AndroidView(
-                {
-                    mapView
-                },
-                Modifier.fillMaxSize()
-            )
+    }
+    Box(modifier = Modifier.fillMaxSize()) {
+        AndroidView(
+            {
+                mapView
+            },
+            Modifier.fillMaxSize()
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(15.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        )
+        {
+            Column() {
+                RoundedCornerText(text = "Time: ${viewModel.timerState.value}")
+                Spacer(Modifier.padding(3.dp))
+                RoundedCornerText(text = "Average Speed: $averageSpeed km/h")
+                Spacer(Modifier.padding(3.dp))
+                RoundedCornerText(text = "Speed: $speed  km/h")
+                Spacer(Modifier.padding(3.dp))
+                RoundedCornerText(
+                    text = "Distance: $distance km",
+                    fontSize = 22,
+                    fontWeight = FontWeight.Bold
+                )
+            }
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(15.dp),
-                verticalArrangement = Arrangement.SpaceBetween
-            )
-            {
-                Column() {
-                    RoundedCornerText(text = "Time: ${viewModel.timerState.value}")
-                    Spacer(Modifier.padding(3.dp))
-                    RoundedCornerText(text = "Average Speed: $averageSpeed km/h")
-                    Spacer(Modifier.padding(3.dp))
-                    RoundedCornerText(text = "Speed: $speed  km/h")
-                    Spacer(Modifier.padding(3.dp))
-                    RoundedCornerText(
-                        text = "Distance: $distance km",
-                        fontSize = 22,
-                        fontWeight = FontWeight.Bold
+                    .fillMaxWidth(), horizontalAlignment = Alignment.End
+            ) {
+                Spacer(Modifier.height(5.dp))
+                FloatingActionButton(
+                    onClick = {
+                        myLocationOverlay?.enableFollowLocation()
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.my_location_over),
+                        contentDescription = "1"
                     )
                 }
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth(), horizontalAlignment = Alignment.End
+
+                Spacer(Modifier.height(5.dp))
+                FloatingActionButton(
+                    onClick = {
+                        mapView.controller.animateTo(myLocationOverlay?.myLocation)
+                    }
                 ) {
-                    Spacer(Modifier.height(5.dp))
-                    FloatingActionButton(
-                        onClick = {
-                            myLocationOverlay?.enableFollowLocation()
-                        }
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.my_location_over),
-                            contentDescription = "1"
-                        )
-                    }
+                    Icon(
+                        painter = painterResource(R.drawable.my_location),
+                        contentDescription = "2"
+                    )
+                }
+                Spacer(Modifier.height(5.dp))
+                FloatingActionButton(
+                    onClick = {
+                        if (isLocationServiceRunning) {
+                            stopLocationService(context)
+                            isLocationServiceRunning = false
+                            viewModel.stopTimer()
+                            showSaveTrackDialog = true
 
-                    Spacer(Modifier.height(5.dp))
-                    FloatingActionButton(
-                        onClick = {
-                            mapView.controller.animateTo(myLocationOverlay?.myLocation)
+                        } else {
+                            isLocationServiceRunning = true
+                            val startTimerMillis = System.currentTimeMillis()
+                            viewModel.startTimer(startTimerMillis)
+                            startLocationService(
+                                context,
+                                startTimerMillis,
+                                viewModel.getLocationUpdateInterval().toLong(),
+                                viewModel.getPriority()
+                            )
                         }
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.my_location),
-                            contentDescription = "2"
-                        )
                     }
-                    Spacer(Modifier.height(5.dp))
-                    FloatingActionButton(
-                        onClick = {
-                            if (isLocationServiceRunning) {
-                                stopLocationService(context)
-                                isLocationServiceRunning = false
-                                viewModel.stopTimer()
-                                showSaveTrackDialog = true
-
-                            } else {
-                                isLocationServiceRunning = true
-                                val startTimerMillis = System.currentTimeMillis()
-                                viewModel.startTimer(startTimerMillis)
-                                startLocationService(
-                                    context,
-                                    startTimerMillis,
-                                    viewModel.getLocationUpdateInterval().toLong(),
-                                    viewModel.getPriority())
-                            }
-                        }
-                    ) {
-                        Icon(
-                            painter = painterResource(
-                                if (isLocationServiceRunning) R.drawable.stop_location else R.drawable.play_location
-                            ),
-                            contentDescription = "3"
-                        )
-                    }
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            if (isLocationServiceRunning) R.drawable.stop_location else R.drawable.play_location
+                        ),
+                        contentDescription = "3"
+                    )
                 }
             }
-            SaveTrackDialog(
-                title = "Save Track",
-                showDialog = showSaveTrackDialog,
-                onDismiss = {
-                    showSaveTrackDialog = false
-                },
-                onConfirm = {trackName ->
-                   // viewModel.saveTrack(trackName)
-                    showSaveTrackDialog = false
-                    Log.d("TrackName", "Track name: $trackName")
-
-                }
-            )
         }
-
+        SaveTrackDialog(
+            title = "Save Track",
+            showDialog = showSaveTrackDialog,
+            onDismiss = {
+                showSaveTrackDialog = false
+            },
+            onConfirm = { trackName ->
+                // viewModel.saveTrack(trackName)
+                showSaveTrackDialog = false
+                val tracerData = TrackData(
+                    name = trackName,
+                    date = TimeUtils.getDateAndTime(),
+                    distance = distance,
+                    averagedSpeed = averageSpeed,
+                    geoPoints = geoPointsToString(myPolyLine?.actualPoints),
+                )
+                viewModel.insertTrack(tracerData)
+            }
+        )
     }
+
+}
 

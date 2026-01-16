@@ -1,6 +1,5 @@
 package com.kodex.gpstracker.custom_ui
 
-import android.app.AlertDialog
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -42,7 +41,7 @@ fun SaveTrackDialog(
                     onClick = {
                         onConfirm(
                             trackName.ifEmpty {
-                                "Track_${TimeUtils.getTrackTimeName()}"
+                                "Track_${TimeUtils.getDateAndTime()}"
                             })
                         trackName = ""
                     }

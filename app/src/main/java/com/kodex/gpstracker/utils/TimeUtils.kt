@@ -15,7 +15,7 @@ object TimeUtils {
         cv.timeInMillis = elapsedTimeInMillis
         return timerFormatter.format(cv.time)
     }
-    fun getTrackTimeName(): String {
+    fun getDateAndTime(): String {
         val cv = Calendar.getInstance()
         return trackNameFormatter.format(cv.time)
     }
