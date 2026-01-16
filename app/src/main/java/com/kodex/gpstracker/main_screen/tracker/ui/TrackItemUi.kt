@@ -19,11 +19,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kodex.gpstracker.main_screen.tracker.data.TrackData
 
 
-@Preview(showBackground = true)
-@Composable
-fun TrackItemUi() {
+ @Composable
+fun TrackItemUi(
+    trackData: TrackData
+) {
     Card(
         modifier = Modifier.fillMaxWidth()
             .background(color = Color.LightGray)
@@ -36,19 +38,19 @@ fun TrackItemUi() {
             )
         {
             Text(
-                text = "Date: 12-03-2025",
+                text = "Date: ${trackData.date}",
                 color = Color.Blue
             )
             Spacer(modifier = Modifier.height(5.dp))
 
             Text(
-                text = "Track Name",
+                text = trackData.name,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp
             )
             Spacer(modifier = Modifier.height(5.dp))
 
-            Text(text = "Time: 01:56:34",
+            Text(text = "Time: ${trackData.time}",
                 color = Color.Red)
 
             Spacer(modifier = Modifier.height(5.dp))
@@ -59,7 +61,7 @@ fun TrackItemUi() {
                 Text(
                     modifier = Modifier.fillMaxWidth()
                         .weight(1f),
-                    text = "Distance: 12 km",
+                    text = "Distance: ${trackData.distance} km",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )

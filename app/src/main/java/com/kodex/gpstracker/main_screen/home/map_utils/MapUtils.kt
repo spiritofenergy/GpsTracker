@@ -10,6 +10,7 @@ import com.google.android.gms.location.Priority
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.location.LocationService
 import org.osmdroid.util.Distance
+import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
@@ -62,21 +63,38 @@ fun isServiceRunning(context: Context): Boolean {
     }
     return false
 }
+
 @SuppressLint("DefaultLocale")
-fun getAverageSpeed (distance: Float, startTime: Long): String{
-    return if(distance == 0.0f){
+fun getAverageSpeed(distance: Float, startTime: Long): String {
+    return if (distance == 0.0f) {
         "0.0"
-    }else{
-        val averageSpeed = 3.6f * (distance/((System.currentTimeMillis() -startTime) / 1000f))
+    } else {
+        val averageSpeed = 3.6f * (distance / ((System.currentTimeMillis() - startTime) / 1000f))
         String.format("%.1f  ", averageSpeed)
     }
 }
-private fun getPriority(priority: String): Int{
-    return when(priority){
+
+private fun getPriority(priority: String): Int {
+    return when (priority) {
         "PRIORITY_HIGH_ACCURACY" -> Priority.PRIORITY_HIGH_ACCURACY
         "PRIORITY_LOW_POWER" -> Priority.PRIORITY_LOW_POWER
         "PRIORITY_PASSIVE" -> Priority.PRIORITY_PASSIVE
         "PRIORITY_BALANCED_POWER_ACCURACY" -> Priority.PRIORITY_BALANCED_POWER_ACCURACY
-    else -> Priority.PRIORITY_HIGH_ACCURACY
+        else -> Priority.PRIORITY_HIGH_ACCURACY
     }
+}
+
+fun geoPointsToString(geoPoints: List<GeoPoint>?): String {
+    val stringBuilder = StringBuilder()
+    if (geoPoints == null){
+        return stringBuilder.toString()
+    }
+    for (geoPoint in geoPoints) {
+        if (stringBuilder.isNotEmpty()) {
+        stringBuilder.append("${geoPoint.latitude},${geoPoint.longitude}")
+    }else{
+        stringBuilder.append("/${geoPoint.latitude},${geoPoint.longitude}")
+    }
+        }
+    return stringBuilder.toString()
 }
