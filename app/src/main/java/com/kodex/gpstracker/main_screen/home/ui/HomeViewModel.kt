@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kodex.gpstracker.custom_ui.db.MainDb
 import com.kodex.gpstracker.location.data.LocationDataSharer
 import com.kodex.gpstracker.utils.LOCATION_UPDATE_INTERVAL
 import com.kodex.gpstracker.utils.PRIORITY
@@ -23,6 +24,7 @@ class HomeViewModel @Inject constructor(
     private var timerManager: TimerManager,
     private val locationDataSharer: LocationDataSharer,
     private val settingsPreference: SettingsPreferenceManager,
+    private val mainDb: MainDb
 ) : ViewModel() {
     val timerState = mutableStateOf("00:00:00:00")
     val locationDataFlow = locationDataSharer.locationDataFlow
