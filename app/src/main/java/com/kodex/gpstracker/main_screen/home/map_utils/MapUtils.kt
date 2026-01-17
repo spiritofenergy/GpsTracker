@@ -5,13 +5,15 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.drawable.toBitmap
 import com.google.android.gms.location.Priority
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.location.LocationService
-import org.osmdroid.util.Distance
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
@@ -86,15 +88,32 @@ private fun getPriority(priority: String): Int {
 
 fun geoPointsToString(geoPoints: List<GeoPoint>?): String {
     val stringBuilder = StringBuilder()
-    if (geoPoints == null){
+    if (geoPoints == null) {
         return stringBuilder.toString()
     }
     for (geoPoint in geoPoints) {
-        if (stringBuilder.isNotEmpty()) {
-        stringBuilder.append("${geoPoint.latitude},${geoPoint.longitude}")
-    }else{
-        stringBuilder.append("/${geoPoint.latitude},${geoPoint.longitude}")
-    }
+        if (stringBuilder.isEmpty()) {
+            stringBuilder.append("${geoPoint.latitude},${geoPoint.longitude}")
+        } else {
+            stringBuilder.append("/${geoPoint.latitude},${geoPoint.longitude}")
         }
+    }
     return stringBuilder.toString()
+}
+
+fun getPolyLineFromString(geoPointsString: String, color: ULong, trackWidth: Float): Polyline {
+    val myPolyLine = Polyline().apply {
+        outlinePaint.color = Color(color).toArgb()
+        outlinePaint.strokeWidth = trackWidth
+    }
+    geoPointsString.split("/").forEach { geoData ->
+        val geoPoints = geoData.split(",")
+        val geoPoint = GeoPoint(
+            geoPoints[0].toDouble(),
+            geoPoints[1].toDouble()
+        )
+        myPolyLine.addPoint(geoPoint)
+
+    }
+    return myPolyLine
 }

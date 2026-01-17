@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,25 +18,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.custom_ui.RoundedCornerText
-import com.kodex.gpstracker.custom_ui.TrackDialog
-import com.kodex.gpstracker.main_screen.home.map_utils.geoPointsToString
+import com.kodex.gpstracker.main_screen.home.map_utils.getPolyLineFromString
 import com.kodex.gpstracker.main_screen.home.map_utils.initMyLocationOverlay
-import com.kodex.gpstracker.main_screen.home.map_utils.startLocationService
-import com.kodex.gpstracker.main_screen.home.map_utils.stopLocationService
 import com.kodex.gpstracker.main_screen.track_viewer.data.TrackViewerNavData
-import com.kodex.gpstracker.main_screen.tracker.data.TrackData
-import com.kodex.gpstracker.utils.TimeUtils
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Polyline
@@ -67,10 +58,11 @@ fun TrackerViewerScreen(
     }
 
     LaunchedEffect(Unit) {
-        myPolyLine = Polyline().apply {
-            outlinePaint.color = Color(viewModel.getTraCKColor().toULong()).toArgb()
-            outlinePaint.strokeWidth = viewModel.getTrackLineWidth().toFloat()
-        }
+        myPolyLine = getPolyLineFromString(
+            navData.geoPoints,
+            viewModel.getTraCKColor().toULong(),
+            viewModel.getTrackLineWidth().toFloat()
+        )
         myLocationOverlay = initMyLocationOverlay(mapView)
         mapView.overlays.add(myPolyLine)
         mapView.overlays.add(myLocationOverlay)
@@ -144,4 +136,5 @@ fun TrackerViewerScreen(
             }
         }
     }
+
 }
