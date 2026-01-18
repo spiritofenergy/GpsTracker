@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,6 +21,8 @@ import com.kodex.gpstracker.R
 import com.kodex.gpstracker.custom_ui.DialogType
 import com.kodex.gpstracker.custom_ui.TrackDialog
 import com.kodex.gpstracker.main_screen.tracker.data.TrackData
+import com.kodex.gpstracker.utils.ProgressBar
+import kotlinx.coroutines.delay
 import kotlin.collections.emptyList
 
 
@@ -35,12 +38,17 @@ fun TrackerScreen(
     Box(modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center){
         if (trackList.value.isEmpty()){
-            Text(text = "No Tracks")
+            ProgressBar()
+            LaunchedEffect(Unit) {
+                delay(3000)
+            }
+           // Text(text = stringResource(R.string.no_tracks))
+
         }else{
             LazyColumn(
                 Modifier
                     .fillMaxSize()
-                    .padding((8.dp)))
+                    .padding( 2.dp))
             {
                 items(trackList.value) { trackItem ->
                     TrackItemUi(

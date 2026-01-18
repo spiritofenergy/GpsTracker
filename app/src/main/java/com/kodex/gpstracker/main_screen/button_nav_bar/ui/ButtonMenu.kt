@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.TextRange
 import com.kodex.gpstracker.R
@@ -27,10 +28,11 @@ fun ButtonMenu (
     NavigationBar(modifier = Modifier.fillMaxWidth()) {
 
         items.forEach { item ->
+            val title = stringResource(item.titleResId)
             NavigationBarItem(
-                selected = selectedItemTitle == item.title,
+                selected = selectedItemTitle == title,
                 onClick = {
-                        onItemClick(item.title)
+                        onItemClick(title)
                 },
                 icon = {
                     Icon(
@@ -39,7 +41,7 @@ fun ButtonMenu (
                     )
                 },
                 label = {
-                    Text(text = item.title)
+                    Text(text = title)
                 }
             )
         }

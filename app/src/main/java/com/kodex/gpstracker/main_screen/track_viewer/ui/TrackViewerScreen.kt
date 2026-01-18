@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -97,14 +98,14 @@ fun TrackerViewerScreen(
         )
         {
             Column() {
-                RoundedCornerText(text = "Time: ${navData.time}")
+                RoundedCornerText(text = stringResource(R.string.time) + ": ${navData.time}")
                 Spacer(Modifier.padding(3.dp))
-                RoundedCornerText(text = "Average Speed: $navData.averagedSpeed km/h")
+                RoundedCornerText(text = stringResource(R.string.average_speed) + ": ${navData.averagedSpeed} km/h")
                 Spacer(Modifier.padding(3.dp))
-                RoundedCornerText(text = "Speed: 0.0  km/h")
+                RoundedCornerText(text = stringResource(R.string.speed) + ": 0.0 km/h")
                 Spacer(Modifier.padding(3.dp))
                 RoundedCornerText(
-                    text = "Distance: ${navData.time}distance km",
+                    text = stringResource(R.string.distance) + ": ${navData.distance} km",
                     fontSize = 22,
                     fontWeight = FontWeight.Bold
                 )

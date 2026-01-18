@@ -8,8 +8,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -38,22 +40,31 @@ class MainActivity : ComponentActivity() {
         setContent {
             val navController = rememberNavController()
             val savedInstanceState = remember{
-                mutableStateOf(ButtonMenuItem.Home.title)
+                mutableStateOf(getString(ButtonMenuItem.Home.titleResId))
+            }
+            var showButtonMenu by remember{ mutableStateOf(true)
             }
             GpsTrackerTheme {
                 Scaffold(modifier = Modifier.fillMaxSize(),
                     bottomBar = {
-                        ButtonMenu(savedInstanceState.value){savedInstanceTitle ->
+                        if (showButtonMenu) {
+                            ButtonMenu(savedInstanceState.value) { savedInstanceTitle ->
 
-                            savedInstanceState.value = savedInstanceTitle
-                            when(savedInstanceTitle){
-                                ButtonMenuItem.Home.title -> navController.navigate(HomeNavData)
-                                ButtonMenuItem.Track.title -> navController.navigate(TrackNavData)
-                                ButtonMenuItem.Settings.title -> navController.navigate(SettingsNavData)
+                                savedInstanceState.value = savedInstanceTitle
+                                when (savedInstanceTitle) {
+                                    getString(ButtonMenuItem.Home.titleResId) -> navController.navigate(HomeNavData)
+                                    getString(ButtonMenuItem.Track.titleResId) -> navController.navigate(
+                                        TrackNavData
+                                    )
+
+                                    getString(ButtonMenuItem.Settings.titleResId) -> navController.navigate(
+                                        SettingsNavData
+                                    )
+                                }
                             }
-
                         }
-                    }) {
+                    }
+                ) {
                     innerPadding ->
                     NavHost(
                         navController = navController,
@@ -70,6 +81,7 @@ class MainActivity : ComponentActivity() {
 
 
                         composable<TrackNavData> {
+                            showButtonMenu = true
                             TrackerScreen(
                                 onTrackClick = {trackData ->
                                     navController.navigate(TrackViewerNavData(
@@ -85,16 +97,19 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable<SettingsNavData> {
+                            showButtonMenu = true
                             SettingsScreen()
                         }
 
                         composable<TrackViewerNavData> { navBackStackEntry ->
+                            showButtonMenu = false
                             val navData = navBackStackEntry.toRoute<TrackViewerNavData>()
                             TrackerViewerScreen(navData = navData)
                         }
                     }
                 }
             }
+
         }
     }
 }

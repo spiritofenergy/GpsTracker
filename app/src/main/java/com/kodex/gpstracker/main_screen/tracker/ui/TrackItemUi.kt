@@ -32,8 +32,8 @@ fun TrackItemUi(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth()
-            .background(color = Color.LightGray)
-            .padding(2.dp)
+           // .background(color = Color.LightGray)
+            .padding(start = 2.dp, end = 2.dp, top = 0.5.dp, bottom = 0.5.dp)
             .clickable {
                 onItemClick()
             }
@@ -41,6 +41,7 @@ fun TrackItemUi(
     ) {
         Column(modifier = Modifier
             .fillMaxWidth()
+            .background(Color.Transparent)
             .padding(16.dp)
             )
         {

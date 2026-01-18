@@ -1,6 +1,7 @@
 package com.kodex.gpstracker.main_screen.settings.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,11 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.google.android.gms.location.Priority
+import com.kodex.gpstracker.R
 import com.kodex.gpstracker.custom_ui.CustomDropDownMenu
 import com.kodex.gpstracker.main_screen.settings.data.ColorPickerData
 import com.kodex.gpstracker.utils.PRIORITY
@@ -71,9 +74,15 @@ fun SettingsScreen(
             .fillMaxSize()
             .padding(16.dp)
     )
+
     {/*1*/
+        Box(modifier = Modifier.fillMaxWidth()
+            .height(200.dp)){
+
+        }
+
         Text(
-            text = "Local update time",
+            text = stringResource(R.string.location_update_time),
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             color = Color.Black
@@ -90,7 +99,7 @@ fun SettingsScreen(
 
         /*2*/
         Text(
-            text = "Priority",
+            text = stringResource(R.string.priority),
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             color = Color.Black
@@ -107,7 +116,7 @@ fun SettingsScreen(
         /*3*/
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            text = "Track Line width",
+            text = stringResource(R.string.track_line_width),
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             color = Color.Black,
@@ -122,7 +131,7 @@ fun SettingsScreen(
 
         /*4*/
         Text(
-            text = "Track Line color",
+            text = stringResource(R.string.track_line_color),
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             color = Color.Black,

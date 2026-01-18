@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -132,19 +133,20 @@ fun HomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(15.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         )
         {
             Column() {
-                RoundedCornerText(text = "Time: ${viewModel.timerState.value}")
-                Spacer(Modifier.padding(3.dp))
-                RoundedCornerText(text = "Average Speed: $averageSpeed km/h")
-                Spacer(Modifier.padding(3.dp))
-                RoundedCornerText(text = "Speed: $speed  km/h")
-                Spacer(Modifier.padding(3.dp))
                 RoundedCornerText(
-                    text = "Distance: $distance km",
+                    text = stringResource( R.string.time) + ": ${viewModel.timerState.value}"
+                )
+                Spacer(Modifier.padding(3.dp))
+                RoundedCornerText(text = stringResource( R.string.average_speed) + ": $averageSpeed km/h)")
+                Spacer(Modifier.padding(3.dp))
+                RoundedCornerText(text = stringResource(R.string.speed) + ": $speed  km/h")
+                Spacer(Modifier.padding(3.dp))
+                RoundedCornerText(text = stringResource(R.string.distance) + ": $distance km",
                     fontSize = 22,
                     fontWeight = FontWeight.Bold
                 )
@@ -208,7 +210,7 @@ fun HomeScreen(
             }
         }
         TrackDialog(
-            title = "Save Track",
+            title = stringResource(R.string.save_track),
             showDialog = showSaveTrackDialog,
             onDismiss = {
                 showSaveTrackDialog = false
