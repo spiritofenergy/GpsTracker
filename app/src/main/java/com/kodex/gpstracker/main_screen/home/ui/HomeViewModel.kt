@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kodex.gpstracker.custom_ui.db.MainDb
-import com.kodex.gpstracker.location.data.LocationDataSharer
+import com.kodex.gpstracker.location.LocationDataSharer
 import com.kodex.gpstracker.main_screen.tracker.data.TrackData
 import com.kodex.gpstracker.utils.LOCATION_UPDATE_INTERVAL
 import com.kodex.gpstracker.utils.PRIORITY

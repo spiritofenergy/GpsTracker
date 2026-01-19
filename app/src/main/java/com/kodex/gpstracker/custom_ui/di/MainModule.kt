@@ -3,7 +3,7 @@ package com.kodex.gpstracker.custom_ui.di
 import android.app.Application
 import androidx.room.Room
 import com.kodex.gpstracker.custom_ui.db.MainDb
-import com.kodex.gpstracker.location.data.LocationDataSharer
+import com.kodex.gpstracker.location.LocationDataSharer
 import com.kodex.gpstracker.utils.SettingsPreferenceManager
 import com.kodex.gpstracker.utils.TimerManager
 import dagger.Module

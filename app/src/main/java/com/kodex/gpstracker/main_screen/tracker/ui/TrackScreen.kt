@@ -40,7 +40,7 @@ fun TrackerScreen(
         if (trackList.value.isEmpty()){
             ProgressBar()
             LaunchedEffect(Unit) {
-                delay(3000)
+                delay(1000)
             }
            // Text(text = stringResource(R.string.no_tracks))
 

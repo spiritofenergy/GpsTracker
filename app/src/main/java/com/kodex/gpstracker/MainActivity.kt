@@ -21,6 +21,7 @@ import com.kodex.gpstracker.main_screen.button_nav_bar.data.ButtonMenuItem
 import com.kodex.gpstracker.main_screen.button_nav_bar.ui.ButtonMenu
 import com.kodex.gpstracker.main_screen.home.data.HomeNavData
 import com.kodex.gpstracker.main_screen.home.ui.HomeScreen
+import com.kodex.gpstracker.main_screen.home.ui.HomeScreen2
 import com.kodex.gpstracker.main_screen.settings.data.SettingsNavData
 import com.kodex.gpstracker.main_screen.settings.ui.SettingsScreen
 import com.kodex.gpstracker.main_screen.track_viewer.data.TrackViewerNavData
@@ -73,7 +74,7 @@ class MainActivity : ComponentActivity() {
                     ) {
 
                         composable<HomeNavData> {
-                            HomeScreen()
+                            HomeScreen2()
                            // navController.navigate(SettingNavData )
                         }
 

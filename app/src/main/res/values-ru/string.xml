@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">GpsTracker</string>
+    <string name="delete_dialog_massage">Вы уверены, что хотите удалить этот трек?</string>
+    <string name="time">Время</string>
+    <string name="average_speed">Средняя скорость</string>
+    <string name="speed">Скорость</string>
+    <string name="distance">Расстояние</string>
+    <string name="save_track">Сохранить трек</string>
+    <string name="location_update_time">Интервал обновления местоположения</string>
+    <string name="priority">Приоритет"</string>
+    <string name="track_line_width">Ширина линии трека</string>
+    <string name="track_line_color">Цвет линии трека</string>
+    <string name="no_tracks">Нет треков</string>
+    <string name="date">Дата</string>
+    <!-- КНОПКИ МЕНЮ -->
+    <string name="home">Главная</string>
+    <string name="tracks">Треки</string>
+    <string name="settings">Настройки</string>
+</resources>

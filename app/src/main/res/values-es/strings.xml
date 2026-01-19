@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+    <string name="app_name">GpsTracker</string>
+    <string name="delete_dialog_massage">¿Estás seguro de que quieres eliminar esta ruta?</string>
+    <string name="time">Tiempo</string>
+    <string name="average_speed">Velocidad Media</string>
+    <string name="speed">Velocidad</string>
+    <string name="distance">Distancia</string>
+    <string name="save_track">Guardar Ruta</string>
+    <string name="location_update_time">Intervalo de actualización</string>
+    <string name="priority">Prioridad"</string>
+    <string name="track_line_width">Ancho de línea</string>
+    <string name="track_line_color">Color de línea</string>
+    <string name="no_tracks">No hay rutas</string>
+    <string name="date">Fecha</string>
+    <!-- BOTONES DEL MENÚ -->
+    <string name="home">Inicio</string>
+    <string name="tracks">Rutas</string>
+    <string name="settings">Ajustes</string>
+</resources>

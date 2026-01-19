@@ -23,7 +23,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.location.data.LocationData
-import com.kodex.gpstracker.location.data.LocationDataSharer
+import com.kodex.gpstracker.location.LocationDataSharer
 import com.kodex.gpstracker.main_screen.home.map_utils.START_TIME
 import com.kodex.gpstracker.main_screen.home.map_utils.UPDATE_TIME
 import com.kodex.gpstracker.main_screen.home.map_utils.PRIORITY

@@ -1,4 +1,5 @@
-package com.kodex.gpstracker.location.data
+package com.kodex.gpstracker.location
+
 import com.kodex.gpstracker.location.data.LocationData
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow

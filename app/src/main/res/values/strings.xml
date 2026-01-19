@@ -11,6 +11,7 @@
     <string name="track_line_width">Track Line width</string>
     <string name="track_line_color">Track Line color</string>
     <string name="no_tracks">No Tracks</string>
+    <string name="date">Date</string>
     <!-- BUTTON MENU -->
     <string name="home">Home</string>
     <string name="tracks">Tracks</string>

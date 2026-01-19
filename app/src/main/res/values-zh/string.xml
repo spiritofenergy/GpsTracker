@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">GpsTracker</string>
+    <string name="delete_dialog_massage">确定要删除这条轨迹吗？</string>
+    <string name="time">时间</string>
+    <string name="average_speed">平均速度</string>
+    <string name="speed">速度</string>
+    <string name="distance">距离</string>
+    <string name="save_track">保存轨迹</string>
+    <string name="location_update_time">位置更新时间</string>
+    <string name="priority">优先级"</string>
+    <string name="track_line_width">轨迹线宽度</string>
+    <string name="track_line_color">轨迹线颜色</string>
+    <string name="no_tracks">无轨迹</string>
+    <string name="date">日期</string>
+    <!-- 按钮菜单 -->
+    <string name="home">主页</string>
+    <string name="tracks">轨迹</string>
+    <string name="settings">设置</string>
+</resources>
