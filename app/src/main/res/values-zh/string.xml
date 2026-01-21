@@ -4,6 +4,7 @@
     <string name="app_name">GpsTracker</string>
     <string name="delete_dialog_massage">确定要删除这条轨迹吗？</string>
     <string name="time">时间</string>
+    <string name="name_track">姓名追踪</string>
     <string name="average_speed">平均速度</string>
     <string name="speed">速度</string>
     <string name="distance">距离</string>

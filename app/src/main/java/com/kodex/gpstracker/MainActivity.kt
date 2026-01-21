@@ -1,10 +1,16 @@
 package com.kodex.gpstracker
 
+import android.Manifest
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -21,7 +27,6 @@ import com.kodex.gpstracker.main_screen.button_nav_bar.data.ButtonMenuItem
 import com.kodex.gpstracker.main_screen.button_nav_bar.ui.ButtonMenu
 import com.kodex.gpstracker.main_screen.home.data.HomeNavData
 import com.kodex.gpstracker.main_screen.home.ui.HomeScreen
-import com.kodex.gpstracker.main_screen.home.ui.HomeScreen2
 import com.kodex.gpstracker.main_screen.settings.data.SettingsNavData
 import com.kodex.gpstracker.main_screen.settings.ui.SettingsScreen
 import com.kodex.gpstracker.main_screen.track_viewer.data.TrackViewerNavData
@@ -29,15 +34,58 @@ import com.kodex.gpstracker.main_screen.track_viewer.ui.TrackerViewerScreen
 import com.kodex.gpstracker.main_screen.tracker.ui.TrackerScreen
 import com.kodex.gpstracker.main_screen.tracker.data.TrackNavData
 import com.kodex.gpstracker.ui.theme.GpsTrackerTheme
+import com.kodex.gpstracker.utils.PermissionManager
 import dagger.hilt.android.AndroidEntryPoint
 import org.osmdroid.config.Configuration
-
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private lateinit var fineLocationPermission: ActivityResultLauncher<String>
+    private lateinit var bgLocationPermission: ActivityResultLauncher<String>
+    @RequiresApi(Build.VERSION_CODES.Q)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setUpOSM(this)
+
+        fineLocationPermission = registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { isGranted -> Toast.makeText(this, "Permission False 56 granted: $isGranted", Toast.LENGTH_LONG).show()
+            if (isGranted) {
+                PermissionManager.checkBackgroundLocation(
+                    this,
+                    onPermissionGranted = { Toast.makeText(this, "Permission 61 granted", Toast.LENGTH_LONG).show()
+                    },
+                    onPermissionDenied = {
+                    }
+                ) } }
+        bgLocationPermission = registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+            Toast.makeText(this, "Permission NO Вы не сможете 69 granted: $isGranted", Toast.LENGTH_LONG).show()
+        }
+        PermissionManager.checkFineLocation(
+            this,
+            onPermissionGranted = { Toast.makeText(this, "Permission granted", Toast.LENGTH_LONG).show()
+            },
+            onPermissionDenied = {
+                fineLocationPermission.launch(
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                )
+                PermissionManager.checkBackgroundLocation(
+                    this,
+                    onPermissionGranted = { Toast.makeText(this, "Permission BG granted", Toast.LENGTH_LONG).show()
+                    },
+                    onPermissionDenied = {
+                        Toast.makeText(this, "Permission BG denied", Toast.LENGTH_LONG).show()
+                        bgLocationPermission.launch(
+                            Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                        )
+                    }
+
+
+                )
+            },
+        )
         setContent {
             val navController = rememberNavController()
             val savedInstanceState = remember{
@@ -74,13 +122,9 @@ class MainActivity : ComponentActivity() {
                     ) {
 
                         composable<HomeNavData> {
-                            HomeScreen2()
+                            HomeScreen()
                            // navController.navigate(SettingNavData )
                         }
-
-
-
-
                         composable<TrackNavData> {
                             showButtonMenu = true
                             TrackerScreen(

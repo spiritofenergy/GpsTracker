@@ -4,6 +4,7 @@
     <string name="app_name">GpsTracker</string>
     <string name="delete_dialog_massage">Вы уверены, что хотите удалить этот трек?</string>
     <string name="time">Время</string>
+    <string name="name_track">Название трека</string>
     <string name="average_speed">Средняя скорость</string>
     <string name="speed">Скорость</string>
     <string name="distance">Расстояние</string>

@@ -13,6 +13,7 @@ import com.kodex.gpstracker.R
 import com.kodex.gpstracker.location.LocationService
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
@@ -101,19 +102,23 @@ fun geoPointsToString(geoPoints: List<GeoPoint>?): String {
     return stringBuilder.toString()
 }
 
-fun getPolyLineFromString(geoPointsString: String, color: ULong, trackWidth: Float): Polyline {
-    val myPolyLine = Polyline().apply {
-        outlinePaint.color = Color(color).toArgb()
-        outlinePaint.strokeWidth = trackWidth
-    }
+fun getPolyLineFromString(geoPointsString: String, ): List<GeoPoint> {
+    val geoPointList = mutableListOf<GeoPoint>()
+
     geoPointsString.split("/").forEach { geoData ->
         val geoPoints = geoData.split(",")
         val geoPoint = GeoPoint(
             geoPoints.first().toDouble(),
             geoPoints.last().toDouble()
         )
-        myPolyLine.addPoint(geoPoint)
-
+        geoPointList.add(geoPoint)
     }
-    return myPolyLine
+    return geoPointList
+}
+fun createMarker(point: GeoPoint, iconId: Int, mapView: MapView): Marker{
+    return Marker(mapView).apply {
+        position = point
+        icon = mapView.context.getDrawable(iconId)
+        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+    }
 }

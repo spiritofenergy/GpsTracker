@@ -1,5 +1,6 @@
 package com.kodex.gpstracker.main_screen.home.ui
 
+import android.R.attr.name
 import android.annotation.SuppressLint
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
@@ -25,18 +26,15 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.custom_ui.Map
-import com.kodex.gpstracker.custom_ui.RoundedCornerText
 import com.kodex.gpstracker.custom_ui.TrackDialog
 import com.kodex.gpstracker.location.data.MapData
 import com.kodex.gpstracker.main_screen.home.map_utils.geoPointsToString
 import com.kodex.gpstracker.main_screen.home.map_utils.getAverageSpeed
-import com.kodex.gpstracker.main_screen.home.map_utils.initMyLocationOverlay
 import com.kodex.gpstracker.main_screen.home.map_utils.isServiceRunning
 import com.kodex.gpstracker.main_screen.home.map_utils.startLocationService
 import com.kodex.gpstracker.main_screen.home.map_utils.stopLocationService
@@ -49,7 +47,7 @@ import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
 @SuppressLint("DefaultLocale")
 @Composable
-fun HomeScreen2(
+fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -113,7 +111,7 @@ fun HomeScreen2(
             val speed = String.format("%.1f", (3.6f * locationData.speed))
             val distance = String.format("%.1f", locationData.distance / 1000f)
 
-            mapDataState = MapData(averageSpeed,distance,speed )
+            mapDataState = MapData(name = name.toString(),averageSpeed,distance, speed )
             Log.d("LocData", distance + " " + speed + " " + averageSpeed)
             // myPolyLine?.addPoint(locationData.geoPoints.last())
 

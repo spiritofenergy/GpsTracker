@@ -5,6 +5,7 @@
     <string name="app_name">GpsTracker</string>
     <string name="delete_dialog_massage">¿Estás seguro de que quieres eliminar esta ruta?</string>
     <string name="time">Tiempo</string>
+    <string name="name_track">Name Track</string>
     <string name="average_speed">Velocidad Media</string>
     <string name="speed">Velocidad</string>
     <string name="distance">Distancia</string>

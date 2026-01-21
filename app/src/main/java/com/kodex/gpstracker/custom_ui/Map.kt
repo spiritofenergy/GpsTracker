@@ -26,10 +26,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.kodex.gpstracker.R
 import com.kodex.gpstracker.location.data.MapData
+import com.kodex.gpstracker.main_screen.home.map_utils.createMarker
 import com.kodex.gpstracker.main_screen.home.map_utils.initMyLocationOverlay
 import com.kodex.gpstracker.main_screen.home.map_utils.startLocationService
 import com.kodex.gpstracker.main_screen.home.map_utils.stopLocationService
+import org.osmdroid.api.IGeoPoint
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
@@ -41,6 +44,7 @@ fun Map(
     lineWidth: Float,
     timerText: String,
     mapData: MapData?,
+    geoPointsList: List<GeoPoint> = emptyList(),
     buttonsPanel: @Composable () -> Unit = {},
     topTextPanel: @Composable () -> Unit = {},
     topButtonIconId: Int,
@@ -49,7 +53,7 @@ fun Map(
     onTopButtonClick: (MapView, MyLocationNewOverlay) -> Unit,
     onMiddleButtonClick: (MapView, MyLocationNewOverlay) -> Unit,
     onBottomButtonClick: (MapView, MyLocationNewOverlay) -> Unit,
-    onPolylineInit: (Polyline) -> Unit,
+    onPolylineInit: (Polyline) -> Unit = {},
   ) {
     val context = LocalContext.current
 
@@ -61,8 +65,8 @@ fun Map(
 
         }
     }
-    var myLocationOverlay by remember {
-        mutableStateOf<MyLocationNewOverlay?>(null)
+    val myLocationOverlay = remember {
+        (initMyLocationOverlay(mapView))
     }
 
     LaunchedEffect(Unit) {
@@ -71,11 +75,20 @@ fun Map(
             outlinePaint.strokeWidth = lineWidth
         }
         onPolylineInit(polyline)
+        geoPointsList.forEach { geoPoint ->
+            polyline.addPoint(geoPoint)
+        }
 
-        myLocationOverlay = initMyLocationOverlay(mapView)
+
         mapView.overlays.add(polyline)
         mapView.overlays.add(myLocationOverlay)
-
+        if (geoPointsList.isNotEmpty()) {
+            val markers = listOf(
+                createMarker(geoPointsList.first(), R.drawable.my_location_over, mapView),
+                createMarker(geoPointsList.last(), R.drawable.ic_finish, mapView)
+            )
+            mapView.overlays.addAll(markers)
+        }
     }
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
@@ -93,6 +106,7 @@ fun Map(
         {
             Column() {
                 topTextPanel()
+                Spacer(Modifier.height(3 .dp))
                 RoundedCornerText(text = stringResource(R.string.time) + ": ${timerText}")
                 Spacer(Modifier.padding(3.dp))
                 RoundedCornerText(text = stringResource(R.string.average_speed) + ": ${mapData?.averageSpeed ?: 0.0} km/h")
