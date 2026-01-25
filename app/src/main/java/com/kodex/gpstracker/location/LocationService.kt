@@ -59,7 +59,6 @@ class LocationService: Service() {
                   )
                   geoPoints.add(geoPoint)
                   distance += lastLocation?.distanceTo(location) ?: 0F
-                 Log.d("LocTag_1", "Location: ${location.latitude} ${location.longitude}")
                   val locationData = LocationData(
                       speed = location.speed,
                       distance = distance,
@@ -94,7 +93,7 @@ class LocationService: Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
        startTime = intent?.getLongExtra(START_TIME, -1L) ?: -1L
-       val updateTime = intent?.getLongExtra(UPDATE_TIME, 3000L) ?: 3000L
+       val updateTime = intent?.getLongExtra(UPDATE_TIME, 0L) ?: 0L
        val priority = intent?.getIntExtra(PRIORITY, Priority.PRIORITY_HIGH_ACCURACY) ?: Priority.PRIORITY_HIGH_ACCURACY
         showNotification()
         startLocationUpdates(priority, updateTime)

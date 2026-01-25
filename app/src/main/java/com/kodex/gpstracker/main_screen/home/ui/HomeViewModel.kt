@@ -28,15 +28,14 @@ class HomeViewModel @Inject constructor(
     private val settingsPreference: SettingsPreferenceManager,
     private val mainDb: MainDb
 ) : ViewModel() {
-    val timerState = mutableStateOf("00:00:00:00")
+    val timerState = mutableStateOf("00:00")
     val locationDataFlow = locationDataSharer.locationDataFlow
 
 
     init {
         viewModelScope.launch {
             locationDataSharer.locationDataFlow.collect{locationData ->
-                Log.d("LocTag_2", "LocationData: ${locationData.geoPoints}")
-            }
+                            }
         }
     }
 

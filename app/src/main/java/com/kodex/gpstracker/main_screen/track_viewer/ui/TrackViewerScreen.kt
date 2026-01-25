@@ -41,16 +41,18 @@ fun TrackerViewerScreen(
         bottomButtonIconId = R.drawable.ic_finish,
 
         onTopButtonClick = { mapView, myLocationOverlay ->
-            myLocationOverlay.enableFollowLocation()
-            mapView.controller.animateTo(myLocationOverlay.myLocation)
-        },
-
-        onMiddleButtonClick = { mapView, myLocationOverlay ->
             myLocationOverlay.disableFollowLocation()
             mapView.controller.animateTo(geoPoints.first() )
         },
-        onBottomButtonClick = { _, _ ->
 
+        onMiddleButtonClick = { mapView, myLocationOverlay ->
+            myLocationOverlay.enableFollowLocation()
+            mapView.controller.animateTo(myLocationOverlay.myLocation)
+
+        },
+        onBottomButtonClick = {mapView, myLocationOverlay ->
+            myLocationOverlay.disableFollowLocation()
+            mapView.controller.animateTo(geoPoints.last() )
         },
         onPolylineInit = { _ ->
 

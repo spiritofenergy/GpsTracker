@@ -16,6 +16,9 @@
     <string name="track_line_color">Color de línea</string>
     <string name="no_tracks">No hay rutas</string>
     <string name="date">Fecha</string>
+    <string name="cancel">Cancelar</string>
+    <string name= "ok">Aceptar</string >
+    <string name= "enter_track_name">Ingrese el nombre de la pista</string>
     <!-- BOTONES DEL MENÚ -->
     <string name="home">Inicio</string>
     <string name="tracks">Rutas</string>

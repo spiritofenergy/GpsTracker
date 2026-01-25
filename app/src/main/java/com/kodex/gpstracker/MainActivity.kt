@@ -37,10 +37,13 @@ import com.kodex.gpstracker.ui.theme.GpsTrackerTheme
 import com.kodex.gpstracker.utils.PermissionManager
 import dagger.hilt.android.AndroidEntryPoint
 import org.osmdroid.config.Configuration
+
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private var isPermissionGranted = mutableStateOf(false)
     private lateinit var fineLocationPermission: ActivityResultLauncher<String>
     private lateinit var bgLocationPermission: ActivityResultLauncher<String>
+
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,117 +52,161 @@ class MainActivity : ComponentActivity() {
 
         fineLocationPermission = registerForActivityResult(
             ActivityResultContracts.RequestPermission()
-        ) { isGranted -> Toast.makeText(this, "Permission False 56 granted: $isGranted", Toast.LENGTH_LONG).show()
+        ) { isGranted ->
+            isPermissionGranted.value = isGranted
             if (isGranted) {
                 PermissionManager.checkBackgroundLocation(
                     this,
-                    onPermissionGranted = { Toast.makeText(this, "Permission 61 granted", Toast.LENGTH_LONG).show()
+                    onPermissionGranted = {
+                        Toast.makeText(this, "Permission 61 granted", Toast.LENGTH_LONG).show()
                     },
                     onPermissionDenied = {
                     }
-                ) } }
+                )
+            }
+        }
         bgLocationPermission = registerForActivityResult(
             ActivityResultContracts.RequestPermission()
         ) { isGranted ->
-            Toast.makeText(this, "Permission NO Вы не сможете 69 granted: $isGranted", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                this,
+                "Permission NO Вы не сможете 69 granted: $isGranted",
+                Toast.LENGTH_LONG
+            ).show()
         }
         PermissionManager.checkFineLocation(
             this,
-            onPermissionGranted = { Toast.makeText(this, "Permission granted", Toast.LENGTH_LONG).show()
+            onPermissionGranted = {
+                Toast.makeText(this, "Permission granted", Toast.LENGTH_LONG).show()
             },
             onPermissionDenied = {
                 fineLocationPermission.launch(
                     Manifest.permission.ACCESS_FINE_LOCATION
                 )
-                PermissionManager.checkBackgroundLocation(
+            }
+        )
+
+
+
+                PermissionManager.checkFineLocation(
                     this,
-                    onPermissionGranted = { Toast.makeText(this, "Permission BG granted", Toast.LENGTH_LONG).show()
+                    onPermissionGranted = {
+                        isPermissionGranted.value = true
+                        Toast.makeText(this, "Fine Permission granted", Toast.LENGTH_LONG).show()
+                        PermissionManager.checkBackgroundLocation(
+                            this,
+                            onPermissionGranted = {
+                                Toast.makeText(this, "Permission BG granted", Toast.LENGTH_LONG)
+                                    .show()
+                            },
+                            onPermissionDenied = {
+                                Toast.makeText(this, "Permission BG denied", Toast.LENGTH_LONG)
+                                    .show()
+                                bgLocationPermission.launch(
+                                    Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                                )
+                            }
+                        )
                     },
                     onPermissionDenied = {
-                        Toast.makeText(this, "Permission BG denied", Toast.LENGTH_LONG).show()
-                        bgLocationPermission.launch(
-                            Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                        Toast.makeText(this, "Permission denied", Toast.LENGTH_LONG).show()
+                        fineLocationPermission.launch(
+                            Manifest.permission.ACCESS_FINE_LOCATION
                         )
                     }
-
-
                 )
-            },
-        )
-        setContent {
-            val navController = rememberNavController()
-            val savedInstanceState = remember{
-                mutableStateOf(getString(ButtonMenuItem.Home.titleResId))
-            }
-            var showButtonMenu by remember{ mutableStateOf(true)
-            }
-            GpsTrackerTheme {
-                Scaffold(modifier = Modifier.fillMaxSize(),
-                    bottomBar = {
-                        if (showButtonMenu) {
-                            ButtonMenu(savedInstanceState.value) { savedInstanceTitle ->
 
-                                savedInstanceState.value = savedInstanceTitle
-                                when (savedInstanceTitle) {
-                                    getString(ButtonMenuItem.Home.titleResId) -> navController.navigate(HomeNavData)
-                                    getString(ButtonMenuItem.Track.titleResId) -> navController.navigate(
-                                        TrackNavData
-                                    )
 
-                                    getString(ButtonMenuItem.Settings.titleResId) -> navController.navigate(
-                                        SettingsNavData
+
+                setContent {
+                    val navController = rememberNavController()
+                    val savedInstanceState = remember {
+                        mutableStateOf(getString(ButtonMenuItem.Home.titleResId))
+                    }
+                    var showButtonMenu by remember {
+                        mutableStateOf(true)
+                    }
+                    GpsTrackerTheme {
+                        Scaffold(
+                            modifier = Modifier.fillMaxSize(),
+                            bottomBar = {
+                                if (showButtonMenu) {
+                                    ButtonMenu(savedInstanceState.value) { savedInstanceTitle ->
+
+                                        savedInstanceState.value = savedInstanceTitle
+                                        when (savedInstanceTitle) {
+                                            getString(ButtonMenuItem.Home.titleResId) -> navController.navigate(
+                                                HomeNavData
+                                            )
+
+                                            getString(ButtonMenuItem.Track.titleResId) -> navController.navigate(
+                                                TrackNavData
+                                            )
+
+                                            getString(ButtonMenuItem.Settings.titleResId) -> navController.navigate(
+                                                SettingsNavData
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        ) { innerPadding ->
+                            NavHost(
+                                navController = navController,
+                                startDestination = HomeNavData,
+                                modifier = Modifier.padding(innerPadding)
+                            ) {
+
+                                composable<HomeNavData> {
+                                    HomeScreen(
+                                        isPermissionGranted.value,
+                                        onRequestPermission = {
+                                            fineLocationPermission.launch(
+                                                Manifest.permission.ACCESS_FINE_LOCATION
+                                            )
+                                        }
                                     )
+                                }
+                                composable<TrackNavData> {
+                                    showButtonMenu = true
+                                    TrackerScreen(
+                                        onTrackClick = { trackData ->
+                                            navController.navigate(
+                                                TrackViewerNavData(
+                                                    name = trackData.name,
+                                                    date = trackData.date,
+                                                    distance = trackData.distance,
+                                                    time = trackData.time,
+                                                    averagedSpeed = trackData.averagedSpeed,
+                                                    geoPoints = trackData.geoPoints
+                                                )
+                                            )
+                                        }
+                                    )
+                                }
+
+                                composable<SettingsNavData> {
+                                    showButtonMenu = true
+                                    SettingsScreen()
+                                }
+
+                                composable<TrackViewerNavData> { navBackStackEntry ->
+                                    showButtonMenu = false
+                                    val navData =
+                                        navBackStackEntry.toRoute<TrackViewerNavData>()
+                                    TrackerViewerScreen(navData = navData)
                                 }
                             }
                         }
                     }
-                ) {
-                    innerPadding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = HomeNavData,
-                        modifier = Modifier.padding(innerPadding)
-                    ) {
 
-                        composable<HomeNavData> {
-                            HomeScreen()
-                           // navController.navigate(SettingNavData )
-                        }
-                        composable<TrackNavData> {
-                            showButtonMenu = true
-                            TrackerScreen(
-                                onTrackClick = {trackData ->
-                                    navController.navigate(TrackViewerNavData(
-                                        name = trackData.name,
-                                        date = trackData.date,
-                                        distance = trackData.distance,
-                                        time = trackData.time,
-                                        averagedSpeed = trackData.averagedSpeed,
-                                        geoPoints = trackData.geoPoints
-                                    ))
-                                }
-                            )
-                        }
-
-                        composable<SettingsNavData> {
-                            showButtonMenu = true
-                            SettingsScreen()
-                        }
-
-                        composable<TrackViewerNavData> { navBackStackEntry ->
-                            showButtonMenu = false
-                            val navData = navBackStackEntry.toRoute<TrackViewerNavData>()
-                            TrackerViewerScreen(navData = navData)
-                        }
-                    }
                 }
             }
-
-        }
     }
-}
-private fun setUpOSM(context: Context){
-    val config = Configuration.getInstance()
-    config.load(context, context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE))
-    config.userAgentValue = context.packageName
-}
+
+                    private fun setUpOSM(context: Context) {
+                val config = Configuration.getInstance()
+                config.load(context, context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE))
+                config.userAgentValue = context.packageName
+            }
+

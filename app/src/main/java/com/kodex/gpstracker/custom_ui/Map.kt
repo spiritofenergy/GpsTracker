@@ -129,7 +129,7 @@ fun Map(
 
                 FloatingActionButton(
                     onClick = {
-                        onTopButtonClick(mapView, myLocationOverlay!!)
+                        onTopButtonClick(mapView, myLocationOverlay)
                     }
                 ) {
                     Icon(
@@ -141,7 +141,7 @@ fun Map(
                 Spacer(Modifier.height(5.dp))
                 FloatingActionButton(
                     onClick = {
-                        onMiddleButtonClick(mapView, myLocationOverlay!!)
+                        onMiddleButtonClick(mapView, myLocationOverlay)
                     }
                 ) {
                     Icon(
@@ -152,7 +152,7 @@ fun Map(
                 Spacer(Modifier.height(5.dp))
                 FloatingActionButton(
                     onClick = {
-                       onBottomButtonClick(mapView, myLocationOverlay!!)
+                       onBottomButtonClick(mapView, myLocationOverlay)
                     }
                 ) {
                     Icon(

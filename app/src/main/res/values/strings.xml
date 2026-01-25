@@ -13,6 +13,9 @@
     <string name="track_line_color">Track Line color</string>
     <string name="no_tracks">No Tracks</string>
     <string name="date">Date</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="enter_track_name">Enter Track name</string>
     <!-- BUTTON MENU -->
     <string name="home">Home</string>
     <string name="tracks">Tracks</string>

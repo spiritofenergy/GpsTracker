@@ -38,7 +38,7 @@ fun TrackDialog(
                         trackName = ""
                     }
                 ) {
-                    Text(text = "Cansel")
+                    Text(text = stringResource(R.string.cancel))
                 }
                 Button(
                     onClick = {
@@ -49,7 +49,7 @@ fun TrackDialog(
                         trackName = ""
                     }
                 ) {
-                    Text(text = "Ok")
+                    Text(text = stringResource(R.string.ok))
                 }
             },
             title = {
@@ -67,7 +67,7 @@ fun TrackDialog(
                             trackName = text
                         },
                         label = {
-                            Text(text = "EnterTrack name")
+                            Text(text = stringResource(R.string.enter_track_name))
                         }
                     )
             }else {

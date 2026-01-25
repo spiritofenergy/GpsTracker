@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +50,8 @@ import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 @SuppressLint("DefaultLocale")
 @Composable
 fun HomeScreen(
+    isPermissionGranted: Boolean,
+    onRequestPermission: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -94,27 +98,15 @@ fun HomeScreen(
     }
 
     LaunchedEffect(Unit) {
-       // myPolyLine = Polyline().apply {
-          //  outlinePaint.color = Color(viewModel.getTraCKColor().toULong()).toArgb()
-          //  outlinePaint.strokeWidth = viewModel.getTrackLineWidth().toFloat()
-       // }
-        /*myLocationOverlay = initMyLocationOverlay(mapView)
-        mapView.overlays.add(myPolyLine)
-        mapView.overlays.add(myLocationOverlay)*/
-
         isLocationServiceRunning = isServiceRunning(context)
         viewModel.locationDataFlow.collect { locationData ->
 
-            Log.d("LocData", "Update call")
 
             val averageSpeed = getAverageSpeed(locationData.distance, locationData.startServiceTime)
             val speed = String.format("%.1f", (3.6f * locationData.speed))
             val distance = String.format("%.1f", locationData.distance / 1000f)
 
             mapDataState = MapData(name = name.toString(),averageSpeed,distance, speed )
-            Log.d("LocData", distance + " " + speed + " " + averageSpeed)
-            // myPolyLine?.addPoint(locationData.geoPoints.last())
-
 
             if (isLocationServiceRunning) {
                 if (!isResumPolyline) {
@@ -146,18 +138,6 @@ fun HomeScreen(
             verticalArrangement = Arrangement.SpaceBetween
         )
         {
-          /*  Column() {
-                RoundedCornerText(text = stringResource( R.string.time) + ": ${viewModel.timerState.value}")
-                Spacer(Modifier.padding(3.dp))
-                RoundedCornerText(text = stringResource( R.string.average_speed) + ": $averageSpeed km/h)")
-                Spacer(Modifier.padding(3.dp))
-                RoundedCornerText(text = stringResource(R.string.speed) + ": $speed  km/h")
-                Spacer(Modifier.padding(3.dp))
-                RoundedCornerText(text = stringResource(R.string.distance) + ": $distance km",
-                    fontSize = 22,
-                    fontWeight = FontWeight.Bold
-                )
-            }*/
             Column(
                 modifier = Modifier
                     .fillMaxWidth(), horizontalAlignment = Alignment.End
@@ -216,46 +196,58 @@ fun HomeScreen(
                 }
             }
         }
-        Map(
-            lineColor = Color(viewModel.getTraCKColor().toULong()).toArgb(),
-            lineWidth = viewModel.getTrackLineWidth().toFloat(),
-            timerText = viewModel.timerState.value,
-            mapData = mapDataState,
-            topButtonIconId = R.drawable.my_location_over,
-            middleButtonIconId = R.drawable.my_location,
-            bottomButtonIconId = if (isLocationServiceRunning) {
-                R.drawable.stop_location
-            } else{ R.drawable.play_location
-            },
-            onTopButtonClick = { _, myLocationOverlay ->
-                myLocationOverlay.enableFollowLocation()
-            },
-            onMiddleButtonClick = { mapView, myLocationOverlay ->
-                mapView.controller.animateTo(myLocationOverlay?.myLocation)
-            },
-            onBottomButtonClick = { _, _ ->
-                if (isLocationServiceRunning) {
-                    stopLocationService(context)
-                    isLocationServiceRunning = false
-                    viewModel.stopTimer()
-                    showSaveTrackDialog = true
+       if (isPermissionGranted){
+           Map(
+               lineColor = Color(viewModel.getTraCKColor().toULong()).toArgb(),
+               lineWidth = viewModel.getTrackLineWidth().toFloat(),
+               timerText = viewModel.timerState.value,
+               mapData = mapDataState,
+               topButtonIconId = R.drawable.my_location_over,
+               middleButtonIconId = R.drawable.my_location,
+               bottomButtonIconId = if (isLocationServiceRunning) {
+                   R.drawable.stop_location
+               } else{ R.drawable.play_location
+               },
+               onTopButtonClick = { _, myLocationOverlay ->
+                   myLocationOverlay.enableFollowLocation()
+               },
+               onMiddleButtonClick = { mapView, myLocationOverlay ->
+                   mapView.controller.animateTo(myLocationOverlay?.myLocation)
+               },
+               onBottomButtonClick = { _, _ ->
+                   if (isLocationServiceRunning) {
+                       stopLocationService(context)
+                       isLocationServiceRunning = false
+                       viewModel.stopTimer()
+                       showSaveTrackDialog = true
 
-                } else {
-                    isLocationServiceRunning = true
-                    val startTimerMillis = System.currentTimeMillis()
-                    viewModel.startTimer(startTimerMillis)
-                    startLocationService(
-                        context,
-                        startTimerMillis,
-                        viewModel.getLocationUpdateInterval().toLong(),
-                        viewModel.getPriority()
-                    )
-                }
-            },
-            onPolylineInit = { polyline ->
-                myPolyLine = polyline
-            }
-        )
+                   } else {
+                       isLocationServiceRunning = true
+                       val startTimerMillis = System.currentTimeMillis()
+                       viewModel.startTimer(startTimerMillis)
+                       startLocationService(
+                           context,
+                           startTimerMillis,
+                           viewModel.getLocationUpdateInterval().toLong(),
+                           viewModel.getPriority()
+                       )
+                   }
+               },
+               onPolylineInit = { polyline ->
+                   myPolyLine = polyline
+               }
+           )
+       }else{
+           Box(modifier = Modifier.fillMaxSize(),
+               contentAlignment = Alignment.Center
+           ){
+               Button(onClick = {
+                   onRequestPermission()
+               }) {
+                   Text(text = "Request Permission")
+               }
+           }
+       }
 
 
 
